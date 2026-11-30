@@ -3,6 +3,8 @@ const http = require('http');
 const express = require('express');
 const socketio = require('socket.io');
 const GestionnaireSalons = require('./GestionnaireSalons');
+
+const configurerChat = require('./chat');
 const { configurerPlaylist } = require('./playlist');               
 const gererSynchronisationVideo = require('./synchronisationVideo');
 
@@ -44,6 +46,7 @@ class Serveur {
     this.ecrireJournal(`connexion ${socket.id}`);
 
     socket.on('creerSalon', (donnees) => this.traiterCreerSalon(socket, donnees));
+    configurerChat(this.io, socket, this.gestionnaire);
     configurerPlaylist(this.io, socket, this.gestionnaire);           
     gererSynchronisationVideo(this.io, socket, this.gestionnaire);    
     socket.on('disconnect', () => this.ecrireJournal(`déconnexion ${socket.id}`));
