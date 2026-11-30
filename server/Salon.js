@@ -1,4 +1,6 @@
 const Utilisateur = require('./Utilisateur');
+const { Playlist } = require('./playlist');
+const EtatLecture = require('./video');
 
 const MAX_MEMBRES = 10;
 
@@ -10,8 +12,8 @@ class Salon {
     this.createur = null;
 
   
-    this.playlist = null;     
-    this.etatLecture = null;  
+    this.playlist = new Playlist();
+    this.etatLecture = new EtatLecture(); 
     this.messages = [];      
 
    
