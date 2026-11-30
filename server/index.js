@@ -3,7 +3,8 @@ const http = require('http');
 const express = require('express');
 const socketio = require('socket.io');
 const GestionnaireSalons = require('./GestionnaireSalons');
-
+const { configurerPlaylist } = require('./playlist');               
+const gererSynchronisationVideo = require('./synchronisationVideo');
 
 const PORT = 3000;
 const DOSSIER_PUBLIC = path.join(__dirname, '..', 'public');
@@ -39,10 +40,12 @@ class Serveur {
 
   
 
-  gererConnexion(socket) {
+   gererConnexion(socket) {
     this.ecrireJournal(`connexion ${socket.id}`);
 
     socket.on('creerSalon', (donnees) => this.traiterCreerSalon(socket, donnees));
+    configurerPlaylist(this.io, socket, this.gestionnaire);           
+    gererSynchronisationVideo(this.io, socket, this.gestionnaire);    
     socket.on('disconnect', () => this.ecrireJournal(`déconnexion ${socket.id}`));
   }
 
@@ -51,6 +54,7 @@ class Serveur {
       const salon = this.gestionnaire.creerSalon(socket.id, donnees?.pseudo);
       socket.join(salon.code);
       socket.data.code = salon.code;
+      socket.data.pseudo = salon.createur.pseudo;
       socket.emit('salon', { code: salon.code, lien: salon.lien });
       this.ecrireJournal(`salon ${salon.code} créé par ${salon.createur.pseudo}`);
     } catch (erreur) {

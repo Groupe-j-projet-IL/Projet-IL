@@ -26,6 +26,7 @@ class GestionnaireSalons {
     const createur = new Utilisateur(idUtilisateur, pseudo);
     const code = this.genererCode();
     const salon = new Salon(code, `/?code=${code}`, createur);
+    this.salons.set(code, salon)
     return salon;
   }
 
