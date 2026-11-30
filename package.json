@@ -4,7 +4,8 @@
   "description": "Plateforme web de visionnage collaboratif de vidéos YouTube avec synchronisation et chat en temps réel.",
   "main": "server/index.js",
   "scripts": {
-    "start": "node server/index.js"
+    "start": "node server/index.js",
+     "test" : "jest"
   },
   "repository": {
     "type": "git",
