@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Test chat et playlist</title>
+</head>
+<body>
+  <h1>Test chat et playlist</h1>
+
+  <h2>Chat</h2>
+  <ul id="messages"></ul>
+  <input id="message-texte" placeholder="Ton message">
+  <button id="message-envoyer">Envoyer</button>
+
+  <h2>Playlist</h2>
+  <ul id="playlist"></ul>
+  <input id="playlist-lien" placeholder="Lien YouTube">
+  <button id="playlist-ajouter">Ajouter</button>
+
+  <p id="erreur" style="color: red;"></p>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+    socket.on("erreur", (e) => document.getElementById("erreur").textContent = e);
+  </script>
+  <script src="/chat.js"></script>
+  <script src="/playlist.js"></script>
+</body>
+</html>
