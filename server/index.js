@@ -46,7 +46,7 @@ class Serveur {
     this.ecrireJournal(`connexion ${socket.id}`);
 
     socket.on('creerSalon', (donnees) => this.traiterCreerSalon(socket, donnees));
-        socket.on('rejoindre_salon', (donnees) => this.traiterRejoindreSalon(socket, donnees));
+    socket.on('rejoindre_salon', (donnees) => this.traiterRejoindreSalon(socket, donnees));
     configurerChat(this.io, socket, this.gestionnaire);
     configurerPlaylist(this.io, socket, this.gestionnaire);           
     gererSynchronisationVideo(this.io, socket, this.gestionnaire);    
@@ -61,6 +61,7 @@ class Serveur {
       socket.data.pseudo = salon.createur.pseudo;
       socket.emit('salon', { code: salon.code, lien: salon.lien });
       this.ecrireJournal(`salon ${salon.code} créé par ${salon.createur.pseudo}`);
+      this.envoyerParticipants(salon);
     } catch (erreur) {
       socket.emit('erreur', erreur.message);
     }
@@ -85,9 +86,16 @@ class Serveur {
         },
       });
       this.ecrireJournal(`${arrivant.pseudo} a rejoint le salon ${salon.code}`);
+      this.envoyerParticipants(salon);
     } catch (erreur) {
       socket.emit('erreur', erreur.message);
     }
+  }
+  envoyerParticipants(salon) {
+    this.io.to(salon.code).emit('participants', {
+      pseudos: salon.membres.map(m => m.pseudo),
+      createur: salon.createur.pseudo,
+    });
   }
 
   ecrireJournal(evenement) {
