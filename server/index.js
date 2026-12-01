@@ -47,10 +47,11 @@ class Serveur {
 
     socket.on('creerSalon', (donnees) => this.traiterCreerSalon(socket, donnees));
     socket.on('rejoindre_salon', (donnees) => this.traiterRejoindreSalon(socket, donnees));
+    socket.on('quitter_salon',() => this.traiterQuitterSalon(socket));
     configurerChat(this.io, socket, this.gestionnaire);
     configurerPlaylist(this.io, socket, this.gestionnaire);           
     gererSynchronisationVideo(this.io, socket, this.gestionnaire);    
-    socket.on('disconnect', () => this.ecrireJournal(`déconnexion ${socket.id}`));
+    socket.on('disconnect', () => { this.traiterQuitterSalon(socket); this.ecrireJournal(`déconnexion ${socket.id}`) });
   }
 
   traiterCreerSalon(socket, donnees) {
@@ -91,13 +92,41 @@ class Serveur {
       socket.emit('erreur', erreur.message);
     }
   }
+  traiterQuitterSalon(socket){
+     try{
+       const salon =this.gestionnaire.trouverSalon(socket.data.code);
+       if (!salon) {
+         return;                                  
+       }
+    
+       const parti  = this.gestionnaire.quitterSalon(salon.code, socket.id);
+       socket.leave(salon.code);
+       socket.data.code=null;
+       socket.data.pseudo=null;
+       if(parti){
+         this.ecrireJournal(`${parti.pseudo} a quitter le salon ${salon.code}`);
+       }
+       
+       if(salon.estVide()){
+           this.ecrireJournal(`salon ${salon.code} supprimé (vide)`);
+       }else{
+         this.envoyerParticipants(salon);
+       }
+      
+       
+      }catch (erreur) {
+      socket.emit('erreur', erreur.message);
+      }
+  }
+
+
   envoyerParticipants(salon) {
     this.io.to(salon.code).emit('participants', {
       pseudos: salon.membres.map(m => m.pseudo),
       createur: salon.createur.pseudo,
     });
   }
-
+  
   ecrireJournal(evenement) {
     console.log(`[${new Date().toISOString()}] ${evenement}`);
   }
