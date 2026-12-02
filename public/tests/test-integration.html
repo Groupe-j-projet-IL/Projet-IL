@@ -1,0 +1,109 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8">
+  <title>Test du serveur</title>
+</head>
+<body>
+  <h1>Test du serveur</h1>
+
+  <p>
+    Pseudo : <input id="pseudo" value="Younes">
+    Code : <input id="code">
+  </p>
+  <button onclick="creer()">Créer</button>
+  <button onclick="rejoindre()">Rejoindre</button>
+  <button onclick="quitter()">Quitter</button>
+
+  <p>
+    Message : <input id="message" value="Bonjour">
+    <button onclick="envoyer()">Envoyer</button>
+  </p>
+    <p>
+    Vidéo :
+    <button onclick="lecture()">Lecture</button>
+    <button onclick="pause()">Pause</button>
+  </p>
+     <p>
+    Lien YouTube : <input id="lien" value="https://www.youtube.com/watch?v=dQw4w9WgXcQ">
+    <button onclick="ajouterVideo()">Ajouter à la playlist</button>
+    <button onclick="supprimerVideo()">Supprimer la 1re vidéo</button>
+  </p>
+  <h2>Ce que le serveur répond</h2>
+  <ul id="journal"></ul>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script>
+    const socket = io();
+
+    // ajoute une ligne dans la liste
+    function afficher(texte) {
+      const ligne = document.createElement('li');
+      ligne.textContent = texte;
+      document.getElementById('journal').appendChild(ligne);
+    }
+
+    // les boutons
+    function creer() {
+      const pseudo = document.getElementById('pseudo').value;
+      socket.emit('creerSalon', { pseudo: pseudo });
+    }
+
+    function rejoindre() {
+      const pseudo = document.getElementById('pseudo').value;
+      const code = document.getElementById('code').value;
+      socket.emit('rejoindre_salon', { code: code, pseudo: pseudo });
+    }
+
+    function quitter() {
+      socket.emit('quitter_salon');
+    }
+
+    function envoyer() {
+      const texte = document.getElementById('message').value;
+      socket.emit('envoyer_message', texte);
+    }
+        function lecture() {
+      socket.emit('lecture');
+    }
+
+    function pause() {
+      socket.emit('pause');
+    }
+        function ajouterVideo() {
+      const lien = document.getElementById('lien').value;
+      socket.emit('ajouter_playlist', lien);
+    }
+
+    function supprimerVideo() {
+      socket.emit('modifier_playlist', { action: 'supprimer', index: 0 });
+    }
+    // les réponses du serveur
+    socket.on('salon', (s) => {
+      afficher('Salon : ' + s.code);
+      document.getElementById('code').value = s.code;
+    });
+
+    socket.on('participants', (p) => {
+      afficher('Participants : ' + p.pseudos.join(', ') + ' (créateur : ' + p.createur + ')');
+    });
+
+    socket.on('nouveau_message', (m) => {
+      afficher(m.auteur + ' : ' + m.texte);
+    });
+        socket.on('maj_lecture', (l) => {
+      if (l.enLecture) {
+        afficher('Vidéo : en lecture à ' + Math.round(l.positionSecondes) + ' s');
+      } else {
+        afficher('Vidéo : en pause à ' + Math.round(l.positionSecondes) + ' s');
+      }
+    });
+        socket.on('playlist', (videos) => {
+      afficher('Playlist : ' + videos.length + ' vidéo(s)');
+    });
+    socket.on('erreur', (e) => {
+      afficher('ERREUR : ' + e);
+    });
+  </script>
+</body>
+</html>
