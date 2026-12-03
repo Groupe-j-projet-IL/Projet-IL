@@ -8,15 +8,34 @@
 <body>
     <h1>Test du lecteur YouTube</h1>
 
-    <!-- Emplacement de la vidéo -->
+    <!-- Gestion du salon -->
+    <h2>Salon</h2>
+
+    <input id="pseudo" placeholder="Ton pseudo">
+    <input id="code-salon" placeholder="Code du salon">
+
+    <button onclick="creerSalon()">Créer un salon</button>
+    <button onclick="rejoindreSalon()">Rejoindre un salon</button>
+
+    <p id="info-salon">Aucun salon rejoint</p>
+
+    <hr>
+
+    <!-- Lecteur YouTube -->
+    <h2>Lecteur YouTube</h2>
     <div id="youtube-player"></div>
 
     <br>
 
-    <!-- Boutons de contrôle -->
-    <button onclick="lecteur.demarrer()">Lecture</button>
-    <button onclick="lecteur.pause()">Pause</button>
-    <button onclick="lecteur.definirPosition(60)">Aller à 1 minute</button>
+    <!-- Commandes synchronisées -->
+    <button onclick="lecteur.demanderLecture()">Lecture</button>
+    <button onclick="lecteur.demanderPause()">Pause</button>
+    <button onclick="lecteur.demanderPosition(60)">
+        Aller à 1 minute
+    </button>
+
+    <!-- Connexion Socket.IO -->
+    <script src="/socket.io/socket.io.js"></script>
 
     <!-- Notre classe Lecteur -->
     <script src="lecteur.js"></script>
@@ -25,7 +44,37 @@
     <script src="https://www.youtube.com/iframe_api"></script>
 
     <script>
-        const lecteur = new Lecteur();
+        const socket = io();
+        const lecteur = new Lecteur(socket);
+
+        // Création du salon
+        function creerSalon() {
+            const pseudo = document.getElementById("pseudo").value;
+
+            socket.emit("creerSalon", { pseudo: pseudo });
+        }
+
+        // Rejoindre un salon existant
+        function rejoindreSalon() {
+            const pseudo = document.getElementById("pseudo").value;
+            const code = document.getElementById("code-salon").value;
+
+            socket.emit("rejoindre_salon", {
+                pseudo: pseudo,
+                code: code
+            });
+        }
+
+        // Confirmation du serveur
+            socket.on("salon", (donnees) => {
+            document.getElementById("info-salon").textContent =
+            "Salon rejoint : " + donnees.code;
+
+            document.getElementById("code-salon").value = donnees.code;
+
+            lecteur.rejoindreSalon(donnees);
+          });
+
 
         // YouTube appelle cette fonction quand son API est chargée
         function onYouTubeIframeAPIReady() {
