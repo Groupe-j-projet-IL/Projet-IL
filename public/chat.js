@@ -4,7 +4,7 @@ class Chat {
     this.liste = document.getElementById("messages");
     this.champ = document.getElementById("message-texte");
     this.bouton = document.getElementById("message-envoyer");
-        this.socket.on("nouveau_message", (m) => this.afficherMessage(m));
+    this.socket.on("nouveau_message", (m) => this.afficherMessage(m));
 
     this.bouton.addEventListener("click", () => {
       this.envoyer(this.champ.value);
