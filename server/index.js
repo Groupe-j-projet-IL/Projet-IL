@@ -124,6 +124,7 @@ class Serveur {
     this.io.to(salon.code).emit('participants', {
       pseudos: salon.membres.map(m => m.pseudo),
       createur: salon.createur.pseudo,
+       createurId: salon.createur.id,
     });
   }
   
