@@ -68,6 +68,7 @@
 
         </section>
 
+        <!-- Affichage des messages d'erreur -->
         <p id="messageErreur" role="alert"></p>
 
         <!-- Fonctionnalités de la plateforme -->
@@ -92,20 +93,16 @@
 
     </main>
 
+    <!-- Pied de page -->
     <footer>
         <p>WatchTogether - Projet IL 2026/2027</p>
     </footer>
 
-    <!-- Connexion au serveur -->
+    <!-- Connexion au serveur Socket.IO -->
     <script src="/socket.io/socket.io.js"></script>
 
-    <script>
-        const socket = io();
-
-        socket.on('salon', (d) => console.log('SALON :', d));
-
-        socket.on('erreur', (e) => console.log('ERREUR :', e));
-    </script>
+    <!-- Gestion des interactions de l'interface -->
+    <script src="interface.js"></script>
 
 </body>
 </html>
