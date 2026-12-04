@@ -567,3 +567,23 @@ footer {
         height: 250px;
     }
 }
+/* =========================================
+   STYLE DES PARTICIPANTS
+========================================= */
+
+#listeParticipants .participant {
+    color: #ffffff;
+    font-size: 15px;
+    padding: 12px 0;
+}
+
+/* Distinguer le créateur du salon */
+
+#listeParticipants .createur {
+    color: #fbbf24;
+    font-weight: bold;
+}
+
+#listeParticipants .createur::before {
+    background-color: #fbbf24;
+}

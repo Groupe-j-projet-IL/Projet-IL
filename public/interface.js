@@ -39,7 +39,7 @@ boutonCreer.addEventListener("click", function () {
     }
 
     // Envoi de la demande au serveur
-    socket.emit("creerSalon", {
+    socket.emit("creer_salon", {
         pseudo: pseudo
     });
 
@@ -229,5 +229,41 @@ socket.on("erreur", function (erreur) {
     } else {
         messageErreurSalon.textContent = message;
     }
+
+});
+
+// Affichage des participants en temps réel
+socket.on("participants", function (donnees) {
+
+    const listeParticipants =
+        document.getElementById("listeParticipants");
+
+    const nombreParticipants =
+        document.getElementById("nombreParticipants");
+
+    // Vider l'ancienne liste
+    listeParticipants.textContent = "";
+
+    // Mettre à jour le nombre de participants
+    nombreParticipants.textContent = donnees.pseudos.length;
+
+    // Afficher chaque participant
+    donnees.pseudos.forEach(function (pseudo) {
+
+        const participant = document.createElement("li");
+
+        participant.classList.add("participant");
+
+        participant.textContent = pseudo;
+
+        // Identifier le créateur du salon
+        if (pseudo === donnees.createur) {
+            participant.textContent += " (Créateur)";
+            participant.classList.add("createur");
+        }
+
+        listeParticipants.appendChild(participant);
+
+    });
 
 });
