@@ -38,7 +38,7 @@
     <script src="/socket.io/socket.io.js"></script>
 
     <!-- Notre classe Lecteur -->
-    <script src="lecteur.js"></script>
+    <script src="/lecteur.js"></script>
 
     <!-- API officielle YouTube -->
     <script src="https://www.youtube.com/iframe_api"></script>
@@ -51,7 +51,7 @@
         function creerSalon() {
             const pseudo = document.getElementById("pseudo").value;
 
-            socket.emit("creerSalon", { pseudo: pseudo });
+            socket.emit('creer_salon', { pseudo: pseudo });
         }
 
         // Rejoindre un salon existant
