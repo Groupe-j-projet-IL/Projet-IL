@@ -62,7 +62,25 @@ class Salon {
     }
     return this.membres.reduce((a, b) => (b.dateArrivee < a.dateArrivee ? b : a));
   }
+    mettreEnAttente(id) {
+    const membre = this.membres.find(m => m.id === id);
+    if (!membre) {
+      return null;
+    }
+    membre.enAttente = true;
+    return membre;
+  }
 
+  reprendrePlace(pseudo, nouvelId) {
+    const pseudoNettoye = String(pseudo ?? '').trim().toLowerCase();
+    const membre = this.membres.find(m => m.enAttente && m.pseudo.toLowerCase() === pseudoNettoye);
+    if (!membre) {
+      return null;
+    }
+    membre.id = nouvelId;
+    membre.enAttente = false;
+    return membre;
+  }
   estVide() {
     return this.membres.length === 0;
   }
