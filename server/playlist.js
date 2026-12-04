@@ -118,6 +118,32 @@ socket.on("modifier_playlist", (donnees) => {
     io.to(salon.code).emit("playlist", salon.playlist.videos);
 
   });
+   socket.on("video_suivante", () => {
+    const salon = gestionnaire.trouverSalon(socket.data.code);
+
+    if (!salon) {
+      socket.emit("erreur", "Vous devez rejoindre un salon");
+      return;
+    }
+
+    if (!salon.estCreateur(socket.id)) {
+      socket.emit("erreur", "Action réservée au créateur du salon");
+      return;
+    }
+        const video = salon.playlist.videoSuivante();
+
+    if (video === null) {
+      salon.etatLecture.pause();
+      salon.etatLecture.definirPosition(0);
+      io.to(salon.code).emit("maj_lecture", { enLecture: false, positionSecondes: 0, idYouTube: null });
+      return;
+    }
+
+    salon.etatLecture.definirPosition(0);
+    salon.etatLecture.demarrer();
+    io.to(salon.code).emit("maj_lecture", { enLecture: true, positionSecondes: 0, idYouTube: video.idYouTube });
+
+  });
 }
 
 module.exports = { VideoYouTube, Playlist, configurerPlaylist };
