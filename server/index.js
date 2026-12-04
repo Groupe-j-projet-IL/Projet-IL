@@ -45,7 +45,7 @@ class Serveur {
    gererConnexion(socket) {
     this.ecrireJournal(`connexion ${socket.id}`);
 
-    socket.on('creerSalon', (donnees) => this.traiterCreerSalon(socket, donnees));
+    socket.on('creer_salon', (donnees) => this.traiterCreerSalon(socket, donnees));
     socket.on('rejoindre_salon', (donnees) => this.traiterRejoindreSalon(socket, donnees));
     socket.on('quitter_salon',() => this.traiterQuitterSalon(socket));
     configurerChat(this.io, socket, this.gestionnaire);
