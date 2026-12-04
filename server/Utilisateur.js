@@ -5,7 +5,8 @@ class Utilisateur {
   constructor(id, pseudo) {
     this.id = id;                             
     this.pseudo = String(pseudo ?? '').trim(); 
-    this.dateArrivee = new Date();            
+    this.dateArrivee = new Date();
+    this.enAttente = false;    
   }
 
   estPseudoValide() {

@@ -3,6 +3,7 @@ const http = require('http');
 const express = require('express');
 const socketio = require('socket.io');
 const GestionnaireSalons = require('./GestionnaireSalons');
+const DELAI_RETOUR = 10000;
 
 const configurerChat = require('./chat');
 const { configurerPlaylist } = require('./playlist');               
@@ -45,15 +46,32 @@ class Serveur {
    gererConnexion(socket) {
     this.ecrireJournal(`connexion ${socket.id}`);
 
-    socket.on('creerSalon', (donnees) => this.traiterCreerSalon(socket, donnees));
+    socket.on('creer_salon', (donnees) => this.traiterCreerSalon(socket, donnees));
     socket.on('rejoindre_salon', (donnees) => this.traiterRejoindreSalon(socket, donnees));
     socket.on('quitter_salon',() => this.traiterQuitterSalon(socket));
     configurerChat(this.io, socket, this.gestionnaire);
     configurerPlaylist(this.io, socket, this.gestionnaire);           
     gererSynchronisationVideo(this.io, socket, this.gestionnaire);    
-    socket.on('disconnect', () => { this.traiterQuitterSalon(socket); this.ecrireJournal(`déconnexion ${socket.id}`) });
+    socket.on('disconnect', () => this.traiterDeconnexion(socket));
   }
-
+  traiterDeconnexion(socket) {
+    this.ecrireJournal(`déconnexion ${socket.id}`);
+    const salon = this.gestionnaire.trouverSalon(socket.data.code);
+    if (!salon) {
+      return;
+    }
+    const membre = salon.mettreEnAttente(socket.id);
+    if (!membre) {
+      return;
+    }
+    const ancienId = socket.id;
+    this.ecrireJournal(`${membre.pseudo} déconnecté, place gardée ${DELAI_RETOUR / 1000} s`);
+    setTimeout(() => {
+      if (membre.enAttente && membre.id === ancienId) {
+        this.traiterQuitterSalon(socket);
+      }
+    }, DELAI_RETOUR);
+  }
   traiterCreerSalon(socket, donnees) {
     try {
       const salon = this.gestionnaire.creerSalon(socket.id, donnees?.pseudo);
