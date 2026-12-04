@@ -31,9 +31,13 @@ class Salon {
     if (this.estPlein()) {
       throw new Error('SALON_PLEIN');
     }
-    if (this.membres.some(m => m.id === u.id)) {
+     if (this.membres.some(m => m.id === u.id)) {
       throw new Error('DEJA_MEMBRE');
     }
+    if (this.membres.some(m => m.pseudo.toLowerCase() === u.pseudo.toLowerCase())) {
+      throw new Error('PSEUDO_DEJA_PRIS');
+    }
+   
     this.membres.push(u);
     if (this.createur === null) {
       this.createur = u;
