@@ -7,6 +7,14 @@ class Lecteur {
         this.enSalon = false;
         this.videoId = "JxZxAxDaSdE";
 
+        // UC8 : seul le créateur demande la vidéo suivante
+        this.estCreateur = false;
+        this.demandeSuivanteEnvoyee = false;
+
+        // Éviter de revenir à videos[0] après un changement
+        this.videoPlaylistInitialisee = false;
+        this.videoChoisieParServeur = false;
+
         this.etatServeur = {
             enLecture: false,
             positionSecondes: 0
@@ -16,12 +24,18 @@ class Lecteur {
         this.dernierEchantillon = null;
         this.ignorerDetectionJusqua = 0;
 
-        // Recevoir les changements du serveur
+        // Identifier le créateur du salon
+        this.socket.on("participants", (donnees) => {
+            this.estCreateur =
+                donnees.createurId === this.socket.id;
+        });
+
+        // Recevoir les mises à jour de lecture
         this.socket.on("maj_lecture", (etat) => {
             this.recevoirEtat(etat);
         });
 
-        // Recevoir les mises à jour de la playlist
+        // Recevoir les mises à jour de playlist
         this.socket.on("playlist", (videos) => {
             this.recevoirPlaylist(videos);
         });
@@ -31,18 +45,22 @@ class Lecteur {
         this.player = new YT.Player("youtube-player", {
             height: "390",
             width: "640",
+
             events: {
                 onReady: () => {
                     this.pret = true;
                     console.log("Lecteur YouTube prêt !");
 
-                    this.player.cueVideoById(this.videoId);
+                    if (this.videoId) {
+                        this.player.cueVideoById(this.videoId);
+                    }
+
                     this.appliquerEtat();
 
-                    // Surveillance des déplacements dans la vidéo
+                    // Détecter les déplacements dans YouTube
                     setInterval(() => this.verifierPosition(), 500);
 
-                    // Recalage périodique
+                    // Recalage toutes les 5 secondes
                     setInterval(() => this.recaler(), 5000);
                 },
 
@@ -75,9 +93,17 @@ class Lecteur {
             return;
         }
 
+        // La playlist ne doit pas remettre videos[0]
+        // si une vidéo a déjà été choisie.
+        if (this.videoChoisieParServeur ||
+            this.videoPlaylistInitialisee) {
+            return;
+        }
+
         const premiereVideo = videos[0];
 
         if (premiereVideo.idYouTube) {
+            this.videoPlaylistInitialisee = true;
             this.chargerVideo(premiereVideo.idYouTube);
         }
     }
@@ -88,6 +114,7 @@ class Lecteur {
         }
 
         this.videoId = videoId;
+        this.demandeSuivanteEnvoyee = false;
         this.ignorerDetectionJusqua = Date.now() + 2000;
         this.dernierEchantillon = null;
 
@@ -98,16 +125,56 @@ class Lecteur {
     }
 
     recevoirEtat(etat) {
-        if (!etat || !Number.isFinite(etat.positionSecondes)) {
+        if (!etat ||
+            !Number.isFinite(etat.positionSecondes)) {
             return;
         }
 
+        // UC8 : la playlist est terminée
+        if (etat.idYouTube === null) {
+            this.videoChoisieParServeur = true;
+            this.videoId = null;
+            this.demandeSuivanteEnvoyee = false;
+            this.dernierEchantillon = null;
+            this.ignorerDetectionJusqua = Date.now() + 1500;
+
+            this.etatServeur = {
+                enLecture: false,
+                positionSecondes: 0
+            };
+
+            this.dateEtat = Date.now();
+
+            if (this.pret) {
+                this.player.stopVideo();
+            }
+
+            console.log("Fin de la playlist");
+            return;
+        }
+
+        // Mémoriser l'état avant de charger une nouvelle vidéo
         this.etatServeur = {
             enLecture: etat.enLecture === true,
             positionSecondes: etat.positionSecondes
         };
 
         this.dateEtat = Date.now();
+
+        // UC8 : charger la vidéo indiquée par le serveur
+        if (typeof etat.idYouTube === "string" &&
+            etat.idYouTube.length > 0) {
+
+            this.videoChoisieParServeur = true;
+
+            if (etat.idYouTube !== this.videoId) {
+                this.chargerVideo(etat.idYouTube);
+                return;
+            }
+
+            this.demandeSuivanteEnvoyee = false;
+        }
+
         this.appliquerEtat();
     }
 
@@ -118,12 +185,14 @@ class Lecteur {
             return position;
         }
 
-        const tempsEcoule = (Date.now() - this.dateEtat) / 1000;
+        const tempsEcoule =
+            (Date.now() - this.dateEtat) / 1000;
+
         return position + tempsEcoule;
     }
 
     appliquerEtat() {
-        if (!this.pret) {
+        if (!this.pret || !this.videoId) {
             return;
         }
 
@@ -146,15 +215,30 @@ class Lecteur {
     }
 
     changementEtatYouTube(evenement) {
-        if (!this.pret || !this.enSalon) {
-            return;
-        }
-
-        if (Date.now() < this.ignorerDetectionJusqua) {
+        if (!this.pret || !this.enSalon || !this.videoId) {
             return;
         }
 
         const etat = evenement.data;
+
+        // UC8 : détecter la fin de la vidéo
+        if (etat === YT.PlayerState.ENDED) {
+            if (this.estCreateur &&
+                !this.demandeSuivanteEnvoyee) {
+
+                this.demandeSuivanteEnvoyee = true;
+
+                console.log("Demande de vidéo suivante");
+                this.socket.emit("video_suivante");
+            }
+
+            return;
+        }
+
+        // Éviter les boucles causées par le serveur
+        if (Date.now() < this.ignorerDetectionJusqua) {
+            return;
+        }
 
         if (etat === YT.PlayerState.PLAYING &&
             !this.etatServeur.enLecture) {
@@ -168,7 +252,7 @@ class Lecteur {
     }
 
     verifierPosition() {
-        if (!this.pret || !this.enSalon) {
+        if (!this.pret || !this.enSalon || !this.videoId) {
             return;
         }
 
@@ -192,11 +276,16 @@ class Lecteur {
             const deplacement =
                 position - precedent.position;
 
-            // Détecter un saut important dans la barre YouTube
-            if (Math.abs(deplacement - progressionNormale) > 3) {
+            if (Math.abs(
+                deplacement - progressionNormale
+            ) > 3) {
+
                 this.demanderPosition(position);
                 this.dernierEchantillon = null;
-                this.ignorerDetectionJusqua = maintenant + 1500;
+
+                this.ignorerDetectionJusqua =
+                    maintenant + 1500;
+
                 return;
             }
         }
@@ -205,12 +294,13 @@ class Lecteur {
             position: position,
             date: maintenant,
             enLecture:
-                this.player.getPlayerState() === YT.PlayerState.PLAYING
+                this.player.getPlayerState() ===
+                YT.PlayerState.PLAYING
         };
     }
 
     recaler() {
-        if (!this.pret || !this.enSalon) {
+        if (!this.pret || !this.enSalon || !this.videoId) {
             return;
         }
 
@@ -220,6 +310,7 @@ class Lecteur {
 
         if (difference > 2) {
             this.ignorerDetectionJusqua = Date.now() + 1500;
+
             this.definirPosition(this.positionAttendue());
             this.dernierEchantillon = null;
         }
@@ -253,6 +344,7 @@ class Lecteur {
         if (this.enSalon &&
             Number.isFinite(secondes) &&
             secondes >= 0) {
+
             this.socket.emit("changer_position", secondes);
         }
     }
@@ -261,6 +353,7 @@ class Lecteur {
         if (this.pret &&
             Number.isFinite(secondes) &&
             secondes >= 0) {
+
             this.player.seekTo(secondes, true);
         }
     }
