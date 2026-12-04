@@ -1,7 +1,111 @@
-<h1>Projet IL - page de test</h1>
-<script src="/socket.io/socket.io.js"></script>
-<script>
-  const socket = io();
-  socket.on('salon',  (d) => console.log('SALON :', d));
-  socket.on('erreur', (e) => console.log('ERREUR :', e));
-</script>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WatchTogether - Accueil</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- En-tête -->
+    <header>
+        <div class="logo">WatchTogether</div>
+        <nav>
+            <a href="/">Accueil</a>
+        </nav>
+    </header>
+
+    <main>
+
+        <!-- Présentation de la plateforme -->
+        <section class="hero">
+            <h1>Regardez vos vidéos ensemble</h1>
+            <p>
+                Partagez vos vidéos préférées avec vos amis,
+                discutez et profitez du moment en temps réel.
+            </p>
+        </section>
+
+        <!-- Gestion des salons -->
+        <section class="salons">
+
+            <!-- Création d'un salon -->
+            <div class="card">
+                <h2>Créer un salon</h2>
+                <p>Créez votre salon et invitez vos amis.</p>
+
+                <label for="pseudoCreation">Votre pseudo</label>
+                <input type="text"
+                       id="pseudoCreation"
+                       placeholder="Entrez votre pseudo">
+
+                <button id="creerSalon" type="button">
+                    Créer un salon
+                </button>
+            </div>
+
+            <!-- Accès à un salon existant -->
+            <div class="card">
+                <h2>Rejoindre un salon</h2>
+                <p>Rejoignez un salon avec son code.</p>
+
+                <label for="pseudoConnexion">Votre pseudo</label>
+                <input type="text"
+                       id="pseudoConnexion"
+                       placeholder="Entrez votre pseudo">
+
+                <label for="codeSalon">Code du salon</label>
+                <input type="text"
+                       id="codeSalon"
+                       placeholder="Entrez le code du salon">
+
+                <button id="rejoindreSalon" type="button">
+                    Rejoindre un salon
+                </button>
+            </div>
+
+        </section>
+
+        <p id="messageErreur" role="alert"></p>
+
+        <!-- Fonctionnalités de la plateforme -->
+        <section class="fonctionnalites">
+
+            <article>
+                <h3>Vidéos synchronisées</h3>
+                <p>Regardez les mêmes vidéos au même moment.</p>
+            </article>
+
+            <article>
+                <h3>Chat en temps réel</h3>
+                <p>Discutez avec vos amis pendant le visionnage.</p>
+            </article>
+
+            <article>
+                <h3>Playlist collaborative</h3>
+                <p>Ajoutez et partagez vos vidéos préférées.</p>
+            </article>
+
+        </section>
+
+    </main>
+
+    <footer>
+        <p>WatchTogether - Projet IL 2026/2027</p>
+    </footer>
+
+    <!-- Connexion au serveur -->
+    <script src="/socket.io/socket.io.js"></script>
+
+    <script>
+        const socket = io();
+
+        socket.on('salon', (d) => console.log('SALON :', d));
+
+        socket.on('erreur', (e) => console.log('ERREUR :', e));
+    </script>
+
+</body>
+</html>
