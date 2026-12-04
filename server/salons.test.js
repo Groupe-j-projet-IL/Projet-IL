@@ -100,3 +100,27 @@ test('deux membres ne peuvent pas avoir le même pseudo', () => {
   const salon = nouveauSalon();
   expect(() => salon.ajouterUtilisateur(new Utilisateur('id2', 'ilhem'))).toThrow('PSEUDO_DEJA_PRIS');
 });
+test('après un F5, le créateur reprend sa place et reste créateur', () => {
+  const salon = nouveauSalon();
+  salon.ajouterUtilisateur(new Utilisateur('id2', 'Ali'));
+  salon.mettreEnAttente('id1');
+  const membre = salon.reprendrePlace('Ilhem', 'id1-nouveau');
+  expect(membre).not.toBe(null);
+  expect(salon.estCreateur('id1-nouveau')).toBe(true);
+  expect(salon.membres.length).toBe(2);
+});
+
+test('on ne reprend pas la place de quelqu\'un qui n\'est pas en attente', () => {
+  const salon = nouveauSalon();
+  expect(salon.reprendrePlace('Ilhem', 'id9')).toBe(null);
+  expect(salon.estCreateur('id1')).toBe(true);
+});
+test('le créateur qui revient après un F5 retrouve son rôle', () => {
+  const gestionnaire = new GestionnaireSalons();
+  const salon = gestionnaire.creerSalon('id1', 'Ilhem');
+  gestionnaire.rejoindreSalon(salon.code, 'id2', 'Ali');
+  salon.mettreEnAttente('id1');
+  gestionnaire.rejoindreSalon(salon.code, 'id1-nouveau', 'Ilhem');
+  expect(salon.estCreateur('id1-nouveau')).toBe(true);
+  expect(salon.membres.length).toBe(2);
+});

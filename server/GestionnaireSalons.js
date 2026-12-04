@@ -39,6 +39,8 @@ class GestionnaireSalons {
     const salon = this.trouverSalon(code);
     if (!salon) {
       throw new Error('SALON_INTROUVABLE');
+    }if (salon.reprendrePlace(pseudo, idUtilisateur)) {
+      return salon;
     }
     salon.ajouterUtilisateur(new Utilisateur(idUtilisateur, pseudo));
     return salon;
