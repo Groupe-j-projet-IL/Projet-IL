@@ -96,3 +96,7 @@ test('le salon reste quand il reste des membres', () => {
   gestionnaire.quitterSalon(salon.code, 'id1');
   expect(gestionnaire.trouverSalon(salon.code)).toBe(salon);
 });
+test('deux membres ne peuvent pas avoir le même pseudo', () => {
+  const salon = nouveauSalon();
+  expect(() => salon.ajouterUtilisateur(new Utilisateur('id2', 'ilhem'))).toThrow('PSEUDO_DEJA_PRIS');
+});
