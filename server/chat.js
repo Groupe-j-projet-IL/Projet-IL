@@ -1,4 +1,9 @@
 const Message = require("./Message");
+// Anti-spam : vrai si 5 messages ont déjà été envoyés dans les 5 dernières secondes
+function depasseLimite(envoisRecents, maintenant) {
+  const recents = envoisRecents.filter(heure => maintenant - heure < 5000);
+  return recents.length >= 5;
+}
 
 function configurerChat(io, socket, gestionnaire) {
   let envoisRecents = [];
@@ -41,7 +46,7 @@ function configurerChat(io, socket, gestionnaire) {
     );
 
     // Refuser si 5 messages ont déjà été envoyés
-    if (envoisRecents.length >= 5) {
+  if (depasseLimite(envoisRecents, maintenant)) {
       socket.emit("erreur", "Trop de messages, attends 5 secondes");
       return;
     }
@@ -68,3 +73,4 @@ function configurerChat(io, socket, gestionnaire) {
 }
 
 module.exports = configurerChat;
+module.exports.depasseLimite = depasseLimite;
