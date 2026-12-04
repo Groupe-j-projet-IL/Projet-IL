@@ -17,6 +17,10 @@ const pageSalon = document.getElementById("pageSalon");
 // Informations du salon
 const codeSalonActuel = document.getElementById("codeSalonActuel");
 
+// Boutons du salon
+const boutonCopier = document.getElementById("copierCode");
+const boutonQuitter = document.getElementById("quitterSalon");
+
 // Messages d'erreur
 const messageErreur = document.getElementById("messageErreur");
 const messageErreurSalon = document.getElementById("messageErreurSalon");
@@ -80,6 +84,9 @@ function afficherSalon(donnees) {
     messageErreur.textContent = "";
     messageErreurSalon.textContent = "";
 
+    // Remonter en haut de la page
+    window.scrollTo(0, 0);
+
 }
 
 // Réception des informations du salon
@@ -88,6 +95,112 @@ socket.on("salon", function (donnees) {
     console.log("Salon :", donnees);
 
     afficherSalon(donnees);
+
+});
+
+// Copier le code du salon
+boutonCopier.addEventListener("click", async function () {
+
+    const code = codeSalonActuel.textContent.trim();
+
+    if (code === "") {
+        return;
+    }
+
+    messageErreurSalon.textContent = "";
+
+    try {
+
+        // Copier le code dans le presse-papiers
+        await navigator.clipboard.writeText(code);
+
+        // Afficher une confirmation
+        boutonCopier.textContent = "Code copié !";
+        boutonCopier.style.backgroundColor = "#16a34a";
+        boutonCopier.disabled = true;
+
+        // Restaurer le bouton après deux secondes
+        setTimeout(function () {
+
+            boutonCopier.textContent = "Copier le code";
+            boutonCopier.style.backgroundColor = "";
+            boutonCopier.disabled = false;
+
+        }, 2000);
+
+    } catch (erreur) {
+
+        console.error("Erreur de copie :", erreur);
+
+        messageErreurSalon.textContent =
+            "Impossible de copier le code. Veuillez le copier manuellement.";
+
+    }
+
+});
+
+// Retour à la page d'accueil
+function afficherAccueil() {
+
+    // Masquer le salon
+    pageSalon.hidden = true;
+
+    // Afficher la page d'accueil
+    pageAccueil.hidden = false;
+
+    // Réinitialiser les informations du salon
+    codeSalonActuel.textContent = "";
+
+    // Vider les champs de saisie
+    pseudoCreation.value = "";
+    pseudoConnexion.value = "";
+    codeSalon.value = "";
+
+    // Effacer les messages d'erreur
+    messageErreur.textContent = "";
+    messageErreurSalon.textContent = "";
+
+    // Réinitialiser les participants
+    document.getElementById("listeParticipants").textContent = "";
+    document.getElementById("nombreParticipants").textContent = "0";
+
+    // Vider le chat et la playlist
+    document.getElementById("messagesChat").textContent = "";
+    document.getElementById("listePlaylist").textContent = "";
+
+    // Vider les champs du salon
+    document.getElementById("texteMessage").value = "";
+    document.getElementById("lienVideo").value = "";
+
+    // Remonter en haut de la page
+    window.scrollTo(0, 0);
+
+}
+
+// Quitter le salon
+boutonQuitter.addEventListener("click", function () {
+
+    // Demander une confirmation à l'utilisateur
+    const confirmation = confirm(
+        "Êtes-vous sûr de vouloir quitter le salon ?"
+    );
+
+    if (!confirmation) {
+        return;
+    }
+
+    // Vérifier la connexion au serveur
+    if (!socket.connected) {
+        messageErreurSalon.textContent =
+            "La connexion au serveur est interrompue.";
+        return;
+    }
+
+    // Informer le serveur du départ
+    socket.emit("quitter_salon");
+
+    // Retour à la page d'accueil
+    afficherAccueil();
 
 });
 
