@@ -5,7 +5,15 @@ class Lecteur {
         this.player = null;
         this.pret = false;
         this.enSalon = false;
-        this.videoId = "M7lc1UVf-VE";
+        this.videoId = "JxZxAxDaSdE";
+
+        // UC8 : seul le créateur demande la vidéo suivante
+        this.estCreateur = false;
+        this.demandeSuivanteEnvoyee = false;
+
+        // Éviter de revenir à videos[0] après un changement
+        this.videoPlaylistInitialisee = false;
+        this.videoChoisieParServeur = false;
 
         // UC8 : seul le créateur demande la vidéo suivante
         this.estCreateur = false;
