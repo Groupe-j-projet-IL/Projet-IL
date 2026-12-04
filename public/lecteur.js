@@ -5,7 +5,7 @@ class Lecteur {
         this.player = null;
         this.pret = false;
         this.enSalon = false;
-        this.videoId = "M7lc1UVf-VE";
+        this.videoId = "JxZxAxDaSdE";
 
         this.etatServeur = {
             enLecture: false,
