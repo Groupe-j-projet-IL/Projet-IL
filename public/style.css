@@ -587,3 +587,88 @@ footer {
 #listeParticipants .createur::before {
     background-color: #fbbf24;
 }
+
+/* ==================================
+   Playlist collaborative
+   ================================== */
+
+#listePlaylist {
+    list-style: none;
+    padding: 0;
+    margin-top: 20px;
+}
+
+/* Présentation des vidéos */
+#listePlaylist .video-playlist {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 15px;
+    background-color: #26283d;
+    padding: 15px;
+    margin-bottom: 10px;
+    border-radius: 10px;
+}
+
+/* Lien de la vidéo */
+.titre-video {
+    flex: 1;
+    min-width: 0;
+    color: #ffffff;
+    overflow-wrap: anywhere;
+}
+
+/* Boutons de gestion */
+.actions-playlist {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex-shrink: 0;
+}
+
+/* Bouton de déplacement */
+.bouton-monter {
+    background-color: #37394a;
+    color: white;
+    padding: 8px 14px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.bouton-monter:hover {
+    background-color: #7c3aed;
+}
+
+/* Bouton de suppression */
+.bouton-supprimer {
+    background-color: #dc2626;
+    color: white;
+    padding: 8px 12px;
+    border: none;
+    border-radius: 6px;
+    cursor: pointer;
+}
+
+.bouton-supprimer:hover {
+    background-color: #b91c1c;
+}
+
+/* Playlist vide */
+#listePlaylist .playlist-vide {
+    text-align: center;
+    color: #9ca3af;
+    padding: 20px;
+}
+
+/* Adaptation aux petits écrans */
+@media (max-width: 600px) {
+    #listePlaylist .video-playlist {
+        flex-direction: column;
+        align-items: stretch;
+    }
+
+    .actions-playlist {
+        justify-content: flex-end;
+    }
+}
