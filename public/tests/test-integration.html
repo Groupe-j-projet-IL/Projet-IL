@@ -46,7 +46,7 @@
     // les boutons
     function creer() {
       const pseudo = document.getElementById('pseudo').value;
-      socket.emit('creerSalon', { pseudo: pseudo });
+      socket.emit('creer_salon', { pseudo: pseudo });
     }
 
     function rejoindre() {
