@@ -6,12 +6,20 @@ const pseudoCreation = document.getElementById("pseudoCreation");
 const pseudoConnexion = document.getElementById("pseudoConnexion");
 const codeSalon = document.getElementById("codeSalon");
 
-// Récupération des boutons
+// Récupération des boutons de l'accueil
 const boutonCreer = document.getElementById("creerSalon");
 const boutonRejoindre = document.getElementById("rejoindreSalon");
 
-// Zone d'affichage des erreurs
+// Récupération des deux interfaces
+const pageAccueil = document.getElementById("pageAccueil");
+const pageSalon = document.getElementById("pageSalon");
+
+// Informations du salon
+const codeSalonActuel = document.getElementById("codeSalonActuel");
+
+// Messages d'erreur
 const messageErreur = document.getElementById("messageErreur");
+const messageErreurSalon = document.getElementById("messageErreurSalon");
 
 // Création d'un salon
 boutonCreer.addEventListener("click", function () {
@@ -56,14 +64,30 @@ boutonRejoindre.addEventListener("click", function () {
 
 });
 
+// Affichage du salon de visionnage
+function afficherSalon(donnees) {
+
+    // Afficher le code du salon
+    codeSalonActuel.textContent = donnees.code;
+
+    // Masquer la page d'accueil
+    pageAccueil.hidden = true;
+
+    // Afficher le salon de visionnage
+    pageSalon.hidden = false;
+
+    // Effacer les anciens messages d'erreur
+    messageErreur.textContent = "";
+    messageErreurSalon.textContent = "";
+
+}
+
 // Réception des informations du salon
 socket.on("salon", function (donnees) {
 
-    messageErreur.textContent = "";
-
     console.log("Salon :", donnees);
 
-    alert("Vous avez rejoint le salon : " + donnees.code);
+    afficherSalon(donnees);
 
 });
 
@@ -72,16 +96,25 @@ socket.on("erreur", function (erreur) {
 
     console.error("Erreur du serveur :", erreur);
 
+    let message;
+
     switch (erreur) {
 
         case "SALON_INTROUVABLE":
-            messageErreur.textContent =
+            message =
                 "Ce salon n'existe pas. Veuillez vérifier le code saisi.";
             break;
 
         default:
-            messageErreur.textContent =
+            message =
                 "Une erreur est survenue. Veuillez réessayer.";
+    }
+
+    // Afficher l'erreur dans l'interface actuelle
+    if (pageSalon.hidden) {
+        messageErreur.textContent = message;
+    } else {
+        messageErreurSalon.textContent = message;
     }
 
 });
