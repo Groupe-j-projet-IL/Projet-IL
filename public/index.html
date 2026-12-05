@@ -131,7 +131,7 @@
                 <!-- Lecteur vidéo -->
                 <div class="lecteur-container">
 
-                    <div id="player"></div>
+                    <div id="youtube-player"></div>
 
                     <p id="messageLecteur">
                         Ajoutez une vidéo pour commencer le visionnage.
@@ -225,6 +225,19 @@
     <script src="chat.js"></script>
 
     <script src="playlist.js"></script>
+
+    <!-- Intégration du lecteur YouTube -->
+    <script src="lecteur.js"></script>
+
+    <script>
+        const lecteur = new Lecteur(socket);
+
+        function onYouTubeIframeAPIReady() {
+            lecteur.initialiser();
+        }
+    </script>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
 
 </body>
 </html>

@@ -289,7 +289,7 @@ button:focus-visible {
     align-items: center;
 }
 
-#player {
+#youtube-player {
     width: 100%;
     height: 100%;
 }
@@ -671,4 +671,10 @@ footer {
     .actions-playlist {
         justify-content: flex-end;
     }
+}
+
+/* Masquer le lecteur tant qu'aucune vidéo
+   n'est sélectionnée */
+.lecteur-container:has(#messageLecteur:not([hidden])) #youtube-player {
+    visibility: hidden;
 }
