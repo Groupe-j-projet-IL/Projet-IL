@@ -50,14 +50,17 @@ this.socket.on("playlist", (videos) => {
 });
 
 // Récupérer la playlist initiale à l'arrivée dans le salon
+// Récupérer la vidéo en cours à l'arrivée dans le salon
 this.socket.on("salon", (donnees) => {
     this.enSalon = true;
-    this.recevoirPlaylist(donnees.playlist || []);
 
-    // Récupérer l'état de lecture du salon
+    // Donner la priorité à la vidéo sélectionnée par le serveur
     if (donnees.lecture) {
         this.recevoirEtat(donnees.lecture);
     }
+
+    // Récupérer la playlist initiale
+    this.recevoirPlaylist(donnees.playlist || []);
 });
     }
 
