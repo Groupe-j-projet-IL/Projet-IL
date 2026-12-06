@@ -1,7 +1,243 @@
-<h1>Projet IL - page de test</h1>
-<script src="/socket.io/socket.io.js"></script>
-<script>
-  const socket = io();
-  socket.on('salon',  (d) => console.log('SALON :', d));
-  socket.on('erreur', (e) => console.log('ERREUR :', e));
-</script>
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>WatchTogether</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+
+<body>
+
+    <!-- En-tête -->
+    <header>
+        <div class="logo">WatchTogether</div>
+        <nav>
+            <a href="/">Accueil</a>
+        </nav>
+    </header>
+
+    <!-- PAGE D'ACCUEIL -->
+    <main id="pageAccueil">
+
+        <!-- Présentation de la plateforme -->
+        <section class="hero">
+            <h1>Regardez vos vidéos ensemble</h1>
+            <p>
+                Partagez vos vidéos préférées avec vos amis,
+                discutez et profitez du moment en temps réel.
+            </p>
+        </section>
+
+        <!-- Gestion des salons -->
+        <section class="salons">
+
+            <!-- Création d'un salon -->
+            <div class="card">
+                <h2>Créer un salon</h2>
+                <p>Créez votre salon et invitez vos amis.</p>
+
+                <label for="pseudoCreation">Votre pseudo</label>
+                <input type="text"
+                       id="pseudoCreation"
+                       placeholder="Entrez votre pseudo">
+
+                <button id="creerSalon" type="button">
+                    Créer un salon
+                </button>
+            </div>
+
+            <!-- Rejoindre un salon -->
+            <div class="card">
+                <h2>Rejoindre un salon</h2>
+                <p>Rejoignez un salon avec son code.</p>
+
+                <label for="pseudoConnexion">Votre pseudo</label>
+                <input type="text"
+                       id="pseudoConnexion"
+                       placeholder="Entrez votre pseudo">
+
+                <label for="codeSalon">Code du salon</label>
+                <input type="text"
+                       id="codeSalon"
+                       placeholder="Entrez le code du salon">
+
+                <button id="rejoindreSalon" type="button">
+                    Rejoindre un salon
+                </button>
+            </div>
+
+        </section>
+
+        <!-- Messages d'erreur -->
+        <p id="messageErreur" role="alert"></p>
+
+        <!-- Fonctionnalités -->
+        <section class="fonctionnalites">
+
+            <article>
+                <h3>Vidéos synchronisées</h3>
+                <p>Regardez les mêmes vidéos au même moment.</p>
+            </article>
+
+            <article>
+                <h3>Chat en temps réel</h3>
+                <p>Discutez avec vos amis pendant le visionnage.</p>
+            </article>
+
+            <article>
+                <h3>Playlist collaborative</h3>
+                <p>Ajoutez et partagez vos vidéos préférées.</p>
+            </article>
+
+        </section>
+
+    </main>
+
+    <!-- PAGE DU SALON DE VISIONNAGE -->
+    <main id="pageSalon" hidden>
+
+        <!-- Informations du salon -->
+        <section class="salon-entete">
+
+            <div>
+                <h2>Salon de visionnage</h2>
+                <p>
+                    Code du salon :
+                    <strong id="codeSalonActuel"></strong>
+                </p>
+            </div>
+
+            <div class="salon-actions">
+
+                <button id="copierCode" type="button">
+                    Copier le code
+                </button>
+
+                <button id="quitterSalon" type="button">
+                    Quitter le salon
+                </button>
+
+            </div>
+
+        </section>
+
+        <!-- Contenu principal du salon -->
+        <div class="salon-contenu">
+
+            <!-- Partie gauche : vidéo et playlist -->
+            <section class="zone-video">
+
+                <!-- Lecteur vidéo -->
+                <div class="lecteur-container">
+
+                    <div id="youtube-player"></div>
+
+                    <p id="messageLecteur">
+                        Ajoutez une vidéo pour commencer le visionnage.
+                    </p>
+
+                </div>
+
+                <!-- Playlist collaborative -->
+                <div class="playlist-container">
+
+                    <h2>Playlist collaborative</h2>
+
+                    <div class="ajout-video">
+
+                        <input type="url"
+                               id="lienVideo"
+                               aria-label="Lien YouTube"
+                               placeholder="Collez un lien YouTube">
+
+                        <button id="ajouterVideo" type="button">
+                            Ajouter
+                        </button>
+
+                    </div>
+
+                    <ul id="listePlaylist"></ul>
+
+                </div>
+
+            </section>
+
+            <!-- Partie droite : participants et chat -->
+            <aside class="zone-sociale">
+
+                <!-- Participants -->
+                <section class="participants-container">
+
+                    <h2>
+                        Participants
+                        (<span id="nombreParticipants">0</span>)
+                    </h2>
+
+                    <ul id="listeParticipants"></ul>
+
+                </section>
+
+                <!-- Chat -->
+                <section class="chat-container">
+
+                    <h2>Chat en temps réel</h2>
+
+                    <div id="messagesChat"
+                         role="log"
+                         aria-live="polite">
+                    </div>
+
+                    <div class="envoi-message">
+
+                        <input type="text"
+                               id="texteMessage"
+                               aria-label="Votre message"
+                               placeholder="Écrivez votre message">
+
+                        <button id="envoyerMessage" type="button">
+                            Envoyer
+                        </button>
+
+                    </div>
+
+                </section>
+
+            </aside>
+
+        </div>
+
+        <p id="messageErreurSalon" role="alert"></p>
+
+    </main>
+
+    <!-- Pied de page -->
+    <footer>
+        <p>WatchTogether - Projet IL 2026/2027</p>
+    </footer>
+
+    <!-- Connexion au serveur Socket.IO -->
+    <script src="/socket.io/socket.io.js"></script>
+
+    <!-- Gestion de l'interface -->
+    <script src="interface.js"></script>
+
+    <script src="chat.js"></script>
+
+    <script src="playlist.js"></script>
+
+    <!-- Intégration du lecteur YouTube -->
+    <script src="lecteur.js"></script>
+
+    <script>
+        const lecteur = new Lecteur(socket);
+
+        function onYouTubeIframeAPIReady() {
+            lecteur.initialiser();
+        }
+    </script>
+
+    <script src="https://www.youtube.com/iframe_api"></script>
+
+</body>
+</html>

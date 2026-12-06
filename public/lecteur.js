@@ -5,7 +5,7 @@ class Lecteur {
         this.player = null;
         this.pret = false;
         this.enSalon = false;
-        this.videoId = "JxZxAxDaSdE";
+        this.videoId = null;
 
         // UC8 : seul le créateur demande la vidéo suivante
         this.estCreateur = false;
@@ -44,9 +44,24 @@ class Lecteur {
         });
 
         // Recevoir les mises à jour de playlist
-        this.socket.on("playlist", (videos) => {
-            this.recevoirPlaylist(videos);
-        });
+// Recevoir les mises à jour de playlist
+this.socket.on("playlist", (videos) => {
+    this.recevoirPlaylist(videos);
+});
+
+// Récupérer la playlist initiale à l'arrivée dans le salon
+// Récupérer la vidéo en cours à l'arrivée dans le salon
+this.socket.on("salon", (donnees) => {
+    this.enSalon = true;
+
+    // Donner la priorité à la vidéo sélectionnée par le serveur
+    if (donnees.lecture) {
+        this.recevoirEtat(donnees.lecture);
+    }
+
+    // Récupérer la playlist initiale
+    this.recevoirPlaylist(donnees.playlist || []);
+});
     }
 
     initialiser() {
@@ -122,6 +137,12 @@ class Lecteur {
         }
 
         this.videoId = videoId;
+        // Masquer le message lorsqu'une vidéo est sélectionnée
+        const messageLecteur = document.getElementById("messageLecteur");
+
+        if (messageLecteur) {
+            messageLecteur.hidden = true;
+        }
         this.demandeSuivanteEnvoyee = false;
         this.ignorerDetectionJusqua = Date.now() + 2000;
         this.dernierEchantillon = null;
@@ -209,7 +230,7 @@ class Lecteur {
         const position = this.positionAttendue();
         const positionLocale = this.positionActuelle();
 
-        if (Math.abs(positionLocale - position) > 2) {
+        if (Math.abs(positionLocale - position) > 0.5) {
             this.definirPosition(position);
         }
 
@@ -316,7 +337,7 @@ class Lecteur {
             this.positionActuelle() - this.positionAttendue()
         );
 
-        if (difference > 2) {
+        if (difference > 0.5) {
             this.ignorerDetectionJusqua = Date.now() + 1500;
 
             this.definirPosition(this.positionAttendue());

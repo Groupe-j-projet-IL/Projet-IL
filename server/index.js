@@ -99,10 +99,11 @@ class Serveur {
         lien: salon.lien,
         messages: salon.messages,
         playlist: salon.playlist.videos,
-        lecture: {
-          enLecture: salon.etatLecture.enLecture,
-          positionSecondes: salon.etatLecture.positionActuelle(),
-        },
+lecture: {
+  enLecture: salon.etatLecture.enLecture,
+  positionSecondes: salon.etatLecture.positionActuelle(),
+  idYouTube: salon.playlist.videos[salon.playlist.indexCourant]?.idYouTube,
+},
       });
       this.ecrireJournal(`${arrivant.pseudo} a rejoint le salon ${salon.code}`);
       this.envoyerParticipants(salon);
