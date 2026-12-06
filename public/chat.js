@@ -15,9 +15,21 @@ this.bouton = document.getElementById("envoyerMessage")
     || document.getElementById("message-envoyer");
 
         // Réception des messages du serveur
-        this.socket.on("nouveau_message", (m) => {
-            this.afficherMessage(m);
-        });
+// Réception des messages du serveur
+this.socket.on("nouveau_message", (m) => {
+    this.afficherMessage(m);
+});
+
+// Récupération de l'historique du chat
+this.socket.on("salon", (donnees) => {
+    this.liste.innerHTML = "";
+
+    const messages = donnees.messages || [];
+
+    messages.forEach((m) => {
+        this.afficherMessage(m);
+    });
+});
 
         // Envoi avec le bouton
         this.bouton.addEventListener("click", () => {
