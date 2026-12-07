@@ -40,13 +40,13 @@ boutonCreer.addEventListener("click", function () {
         return;
     }
 
-// Mémoriser le pseudo
-pseudoActuel = pseudo;
+    // Mémoriser le pseudo
+    pseudoActuel = pseudo;
 
-// Envoi de la demande au serveur
-socket.emit("creer_salon", {
-    pseudo: pseudo
-});
+    // Envoi de la demande au serveur
+    socket.emit("creer_salon", {
+        pseudo: pseudo
+    });
 
 });
 
@@ -65,14 +65,14 @@ boutonRejoindre.addEventListener("click", function () {
         return;
     }
 
-// Mémoriser le pseudo
-pseudoActuel = pseudo;
+    // Mémoriser le pseudo
+    pseudoActuel = pseudo;
 
-// Envoi de la demande au serveur
-socket.emit("rejoindre_salon", {
-    pseudo: pseudo,
-    code: code
-});
+    // Envoi de la demande au serveur
+    socket.emit("rejoindre_salon", {
+        pseudo: pseudo,
+        code: code
+    });
 
 });
 
@@ -208,17 +208,17 @@ boutonQuitter.addEventListener("click", function () {
         return;
     }
 
-// Informer le serveur du départ
-socket.emit("quitter_salon");
+    // Informer le serveur du départ
+    socket.emit("quitter_salon");
 
-// Supprimer les informations sauvegardées
-sessionStorage.removeItem("pseudo");
-sessionStorage.removeItem("codeSalon");
+    // Supprimer les informations sauvegardées
+    sessionStorage.removeItem("pseudo");
+    sessionStorage.removeItem("codeSalon");
 
-pseudoActuel = "";
+    pseudoActuel = "";
 
-// Retour à la page d'accueil
-afficherAccueil();
+    // Retour à la page d'accueil
+    afficherAccueil();
 
 });
 
@@ -229,35 +229,35 @@ socket.on("erreur", function (erreur) {
 
     let message;
 
-switch (erreur) {
+    switch (erreur) {
 
-case "SALON_INTROUVABLE":
-    sessionStorage.removeItem("pseudo");
-    sessionStorage.removeItem("codeSalon");
+        case "SALON_INTROUVABLE":
+            sessionStorage.removeItem("pseudo");
+            sessionStorage.removeItem("codeSalon");
 
-    message =
-        "Ce salon n'existe pas. Veuillez vérifier le code saisi.";
-    break;
+            message =
+                "Ce salon n'existe pas. Veuillez vérifier le code saisi.";
+            break;
 
-    case "PSEUDO_DEJA_PRIS":
-        message =
-            "Ce pseudo est déjà utilisé dans ce salon. Veuillez en choisir un autre.";
-        break;
+        case "PSEUDO_DEJA_PRIS":
+            message =
+                "Ce pseudo est déjà utilisé dans ce salon. Veuillez en choisir un autre.";
+            break;
 
-    case "PSEUDO_INVALIDE":
-        message =
-            "Le pseudo saisi est invalide. Veuillez le modifier.";
-        break;
+        case "PSEUDO_INVALIDE":
+            message =
+                "Le pseudo saisi est invalide. Veuillez le modifier.";
+            break;
 
-    case "SALON_PLEIN":
-        message =
-            "Ce salon est complet. Vous ne pouvez pas le rejoindre.";
-        break;
+        case "SALON_PLEIN":
+            message =
+                "Ce salon est complet. Vous ne pouvez pas le rejoindre.";
+            break;
 
-    default:
-        message =
-            "Une erreur est survenue. Veuillez réessayer.";
-}
+        default:
+            message =
+                "Une erreur est survenue. Veuillez réessayer.";
+    }
 
     // Afficher l'erreur dans l'interface actuelle
     if (pageSalon.hidden) {
