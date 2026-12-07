@@ -211,17 +211,32 @@ socket.on("erreur", function (erreur) {
 
     let message;
 
-    switch (erreur) {
+switch (erreur) {
 
-        case "SALON_INTROUVABLE":
-            message =
-                "Ce salon n'existe pas. Veuillez vérifier le code saisi.";
-            break;
+    case "SALON_INTROUVABLE":
+        message =
+            "Ce salon n'existe pas. Veuillez vérifier le code saisi.";
+        break;
 
-        default:
-            message =
-                "Une erreur est survenue. Veuillez réessayer.";
-    }
+    case "PSEUDO_DEJA_PRIS":
+        message =
+            "Ce pseudo est déjà utilisé dans ce salon. Veuillez en choisir un autre.";
+        break;
+
+    case "PSEUDO_INVALIDE":
+        message =
+            "Le pseudo saisi est invalide. Veuillez le modifier.";
+        break;
+
+    case "SALON_PLEIN":
+        message =
+            "Ce salon est complet. Vous ne pouvez pas le rejoindre.";
+        break;
+
+    default:
+        message =
+            "Une erreur est survenue. Veuillez réessayer.";
+}
 
     // Afficher l'erreur dans l'interface actuelle
     if (pageSalon.hidden) {
