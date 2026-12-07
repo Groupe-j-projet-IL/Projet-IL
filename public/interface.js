@@ -24,6 +24,8 @@ const boutonQuitter = document.getElementById("quitterSalon");
 // Messages d'erreur
 const messageErreur = document.getElementById("messageErreur");
 const messageErreurSalon = document.getElementById("messageErreurSalon");
+// Mémoriser le pseudo de l'utilisateur
+let pseudoActuel = "";
 
 // Création d'un salon
 boutonCreer.addEventListener("click", function () {
@@ -38,10 +40,13 @@ boutonCreer.addEventListener("click", function () {
         return;
     }
 
-    // Envoi de la demande au serveur
-    socket.emit("creer_salon", {
-        pseudo: pseudo
-    });
+// Mémoriser le pseudo
+pseudoActuel = pseudo;
+
+// Envoi de la demande au serveur
+socket.emit("creer_salon", {
+    pseudo: pseudo
+});
 
 });
 
@@ -60,11 +65,14 @@ boutonRejoindre.addEventListener("click", function () {
         return;
     }
 
-    // Envoi de la demande au serveur
-    socket.emit("rejoindre_salon", {
-        pseudo: pseudo,
-        code: code
-    });
+// Mémoriser le pseudo
+pseudoActuel = pseudo;
+
+// Envoi de la demande au serveur
+socket.emit("rejoindre_salon", {
+    pseudo: pseudo,
+    code: code
+});
 
 });
 
@@ -93,6 +101,10 @@ function afficherSalon(donnees) {
 socket.on("salon", function (donnees) {
 
     console.log("Salon :", donnees);
+
+    // Sauvegarder les informations du salon
+    sessionStorage.setItem("pseudo", pseudoActuel);
+    sessionStorage.setItem("codeSalon", donnees.code);
 
     afficherSalon(donnees);
 
@@ -196,11 +208,17 @@ boutonQuitter.addEventListener("click", function () {
         return;
     }
 
-    // Informer le serveur du départ
-    socket.emit("quitter_salon");
+// Informer le serveur du départ
+socket.emit("quitter_salon");
 
-    // Retour à la page d'accueil
-    afficherAccueil();
+// Supprimer les informations sauvegardées
+sessionStorage.removeItem("pseudo");
+sessionStorage.removeItem("codeSalon");
+
+pseudoActuel = "";
+
+// Retour à la page d'accueil
+afficherAccueil();
 
 });
 
@@ -213,10 +231,13 @@ socket.on("erreur", function (erreur) {
 
 switch (erreur) {
 
-    case "SALON_INTROUVABLE":
-        message =
-            "Ce salon n'existe pas. Veuillez vérifier le code saisi.";
-        break;
+case "SALON_INTROUVABLE":
+    sessionStorage.removeItem("pseudo");
+    sessionStorage.removeItem("codeSalon");
+
+    message =
+        "Ce salon n'existe pas. Veuillez vérifier le code saisi.";
+    break;
 
     case "PSEUDO_DEJA_PRIS":
         message =
@@ -280,5 +301,26 @@ socket.on("participants", function (donnees) {
         listeParticipants.appendChild(participant);
 
     });
+
+});
+// Reconnexion automatique après actualisation
+socket.on("connect", function () {
+
+    // Récupérer les informations sauvegardées
+    const pseudo = sessionStorage.getItem("pseudo");
+    const code = sessionStorage.getItem("codeSalon");
+
+    // Vérifier que les informations existent
+    if (pseudo && code) {
+
+        pseudoActuel = pseudo;
+
+        // Rejoindre automatiquement le salon
+        socket.emit("rejoindre_salon", {
+            pseudo: pseudo,
+            code: code
+        });
+
+    }
 
 });
