@@ -60,7 +60,28 @@ this.socket.on("salon", (donnees) => {
         texte.classList.add("contenu-message");
         texte.textContent = m.texte;
 
-        element.appendChild(auteur);
+        // En-tête contenant le pseudo et l'heure
+        const entete = document.createElement("div");
+        entete.classList.add("entete-message");
+
+        entete.appendChild(auteur);
+
+        // Récupérer l'heure d'envoi
+        const heure = document.createElement("span");
+        heure.classList.add("heure-message");
+
+        if (m.heure) {
+            const date = new Date(m.heure);
+
+            heure.textContent = date.toLocaleTimeString("fr-FR", {
+                hour: "2-digit",
+                minute: "2-digit"
+            });
+        }
+
+        entete.appendChild(heure);
+
+        element.appendChild(entete);
         element.appendChild(texte);
 
         this.liste.appendChild(element);
