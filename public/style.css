@@ -678,3 +678,19 @@ footer {
 .lecteur-container:has(#messageLecteur:not([hidden])) #youtube-player {
     visibility: hidden;
 }
+/* En-tête du message : pseudo et heure */
+.entete-message {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 5px;
+}
+
+/* Heure d'envoi du message */
+.heure-message {
+    color: #9295ab;
+    font-size: 12px;
+    font-weight: normal;
+    white-space: nowrap;
+}
